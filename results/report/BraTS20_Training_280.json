@@ -1,0 +1,49 @@
+{
+  "patient": "BraTS20_Training_280",
+  "tumor_detected": true,
+  "volumes_cm3": {
+    "whole_tumor": 40.32,
+    "tumor_core": 3.47,
+    "enhancing_tumor": 0.6,
+    "necrotic_core": 2.87,
+    "edema": 36.85
+  },
+  "max_diameter_mm": {
+    "WT": 58.2,
+    "TC": 37.7,
+    "ET": 36.8
+  },
+  "shape_whole_tumor": {
+    "surface_cm2": 73.3,
+    "sphericity": 0.78,
+    "elongation": 1.11
+  },
+  "location": {
+    "hemisphere": "Left",
+    "left_pct": 100.0,
+    "right_pct": 0.0,
+    "primary_lobe": "Frontal",
+    "lobe_involvement_pct": {
+      "Frontal": 53.2,
+      "Temporal": 6.4,
+      "Insula": 20.7
+    }
+  },
+  "explainability": {
+    "method": "Grad-CAM (dec3 (40x48))",
+    "slice": 86,
+    "attention_inside_tumor_pct": 0.0,
+    "assessment": "check manually"
+  },
+  "model": {
+    "name": "2.5D Multi-Slice U-Net",
+    "tta": "4 flips",
+    "postprocessing": "blobs < 4000 voxels removed, ET < 300 voxels relabelled"
+  },
+  "summary": "A tumor is detected in the left hemisphere, located predominantly in the frontal lobe, extending into the insula (21%) and the temporal lobe (6%). The tumor centre lies at MNI coordinates (-45, 6, 13) mm. The whole tumor measures 40.3 cm\u00b3 with a maximum diameter of 58 mm. It consists of an enhancing component of 0.6 cm\u00b3 (1% of the tumor), a necrotic/non-enhancing core of 2.9 cm\u00b3 and peritumoral edema of 36.9 cm\u00b3. The tumor shape is moderately regular (sphericity 0.78). Model attention (Grad-CAM): 0% inside the predicted tumor, which is low; this result should be reviewed manually. This is an automated research-prototype analysis and must be confirmed by a radiologist.",
+  "centroid_mni_mm": [
+    -44.7,
+    5.6,
+    13.4
+  ]
+}

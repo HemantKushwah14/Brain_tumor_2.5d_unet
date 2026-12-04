@@ -1,8 +1,17 @@
 """
-Brain tumor segmentation with clinical explanation (2.5D multi-slice U-Net).
-Upload T1, T1ce, T2 and FLAIR of one patient (BraTS NIfTI) to get the 3D tumor
-segmentation, measurements, anatomical location, Grad-CAM and a PDF/JSON report.
-Run:  streamlit run app.py   (best_model.pth must be in the same folder)
+Brain Tumor Segmentation with Clinical Explanation — 2.5D Multi-Slice U-Net
+--------------------------------------------------------------------------
+Upload the four MRI sequences of one patient (BraTS format, NIfTI) and obtain:
+  * a 3D segmentation of the tumor sub-regions (necrotic core, edema, enhancing tumor),
+  * quantitative measurements (volume, diameter, shape),
+  * the approximate anatomical location (hemisphere, brain lobe),
+  * Grad-CAM explanations with a reliability indicator,
+  * a structured clinical report (text, JSON and PDF).
+
+Run:    streamlit run app.py
+Needs:  best_model.pth (trained 2.5D U-Net) in the same folder as this file.
+        pip install streamlit torch nibabel numpy scipy scikit-image matplotlib SimpleITK nilearn
+        (internet is needed once, the first time, to download the brain atlas used for the location)
 """
 import io
 import json
@@ -16,7 +25,9 @@ from pathlib import Path
 
 import numpy as np
 
-# Inference settings (chosen on the validation patients)
+# ---------------------------------------------------------------------------------------------
+# Settings found on the 55 validation patients (Phase 2) — do not change without re-validating
+# ---------------------------------------------------------------------------------------------
 MODALITIES = ["t1", "t1ce", "t2", "flair"]
 MOD_NAMES = {"t1": "T1", "t1ce": "T1ce", "t2": "T2", "flair": "FLAIR", "seg": "Ground truth"}
 LABELS = {1: "Necrotic / non-enhancing core", 2: "Peritumoral edema", 3: "Enhancing tumor"}
@@ -30,7 +41,9 @@ RELIABILITY_THRESHOLD = 40      # % of Grad-CAM inside the predicted tumor neede
 TTA_FLIPS = [(), (2,), (3,), (2, 3)]   # none, left-right, front-back, both
 
 
-# Analysis functions
+# =============================================================================================
+# 1. Pure analysis functions (no Streamlit / PyTorch)
+# =============================================================================================
 def zscore_brain(vol):
     brain = vol > 0
     out = np.zeros_like(vol, dtype=np.float32)
@@ -69,7 +82,7 @@ def apply_affine(affine, ijk):
 
 
 def to_sitk(arr, affine):
-    """NumPy volume + NIfTI affine -> SimpleITK image."""
+    """NumPy volume + NIfTI affine -> SimpleITK image (via a temporary file; works on Windows, Linux, macOS)."""
     import nibabel as nib
     import SimpleITK as sitk
     with tempfile.TemporaryDirectory() as d:
@@ -298,8 +311,8 @@ def make_pdf(rep, img_seg, img_cams, img_loc):
     study = rep.get("study", {})
     vs = study.get("voxel_size_mm")
     with PdfPages(buf) as pdf:
-        # page 1: report
-        fig = new_page("MRI BRAIN - TUMOR ANALYSIS REPORT", "Automated segmentation, volumetry, localisation and "
+        # ---------------- page 1: report ----------------
+        fig = new_page("MRI BRAIN — TUMOR ANALYSIS REPORT", "Automated segmentation, volumetry, localisation and "
                                                              "explainability")
         # patient / study block (blank fields are filled in by hand)
         fig.patches.append(Rectangle((L, 0.835), R - L, 0.085, transform=fig.transFigure, facecolor="#F3F6F9",
@@ -333,9 +346,9 @@ def make_pdf(rep, img_seg, img_cams, img_loc):
             c.y -= 0.004
             c.table([["Total lesion (whole tumor)", f"{v['whole_tumor']:.2f}", f"{d['WT']:.0f}"],
                      ["Tumor core", f"{v['tumor_core']:.2f}", f"{d['TC']:.0f}"],
-                     ["Enhancing component", f"{v['enhancing_tumor']:.2f}", f"{d['ET']:.0f}" if d["ET"] else "-"],
-                     ["Necrotic / non-enhancing core", f"{v['necrotic_core']:.2f}", "-"],
-                     ["Peritumoral edema", f"{v['edema']:.2f}", "-"]],
+                     ["Enhancing component", f"{v['enhancing_tumor']:.2f}", f"{d['ET']:.0f}" if d["ET"] else "—"],
+                     ["Necrotic / non-enhancing core", f"{v['necrotic_core']:.2f}", "—"],
+                     ["Peritumoral edema", f"{v['edema']:.2f}", "—"]],
                     ["Volumetric measurements", "Volume (cm³)", "Max. dimension (mm)"], [0.52, 0.24, 0.24])
 
         c.heading("Impression")
@@ -355,7 +368,7 @@ def make_pdf(rep, img_seg, img_cams, img_loc):
         footer(fig, 1)
         pdf.savefig(fig); plt.close(fig)
 
-        # page 2: key images and analysis details
+        # ---------------- page 2: key images and analysis details ----------------
         fig = new_page("KEY IMAGES AND ANALYSIS DETAILS", f"Patient ID: {rep['patient']}")
         panels = [(img_seg, "Fig. 1  Segmentation, slice with the largest lesion")] + \
                  [(im, f"Fig. {i + 2}  Grad-CAM, {REGIONS[r][0].lower()}") for i, (r, im) in enumerate(img_cams)]
@@ -401,7 +414,9 @@ def make_pdf(rep, img_seg, img_cams, img_loc):
     return buf.getvalue()
 
 
-# Display helpers
+# =============================================================================================
+# 2. Display helpers
+# =============================================================================================
 def to_display(slice2d):
     s = np.flipud(np.asarray(slice2d, np.float32).T)
     brain = s[s != 0]
@@ -432,7 +447,9 @@ def upscale(rgb, f=2):
     return np.repeat(np.repeat(rgb, f, axis=0), f, axis=1)
 
 
-# App
+# =============================================================================================
+# 3. Streamlit application
+# =============================================================================================
 def main():
     import nibabel as nib
     import torch
@@ -478,7 +495,7 @@ section[data-testid="stSidebar"] .block-container { padding-top: 1.2rem; }
 .ok { color: #1e8449; font-weight: 600; } .miss { color: #c0392b; font-weight: 600; } .opt { opacity: 0.6; }
 </style>""", unsafe_allow_html=True)
 
-    # model
+    # ---------------- model ----------------
     class DoubleConv(nn.Sequential):
         def __init__(self, cin, cout):
             super().__init__(
@@ -665,7 +682,7 @@ section[data-testid="stSidebar"] .block-container { padding-top: 1.2rem; }
         brain = (xin[0, 1::3] != 0).any(0).cpu().numpy()        # centre slice z of the 4 sequences
         return cam * brain                                      # ignore padding artefacts outside the brain
 
-    # pipeline
+    # ---------------- pipeline ----------------
     def run_pipeline(found, model, ck, device, use_tta, atlas):
         X0, X1, Y0, Y1 = ck["crop"]
         T0 = time.time()
@@ -675,7 +692,7 @@ section[data-testid="stSidebar"] .block-container { padding-top: 1.2rem; }
             log = []
             with st.status(title_running, expanded=True) as s:
                 title, out = fn(log)
-                s.update(label=title + "  -  complete", state="complete", expanded=False)
+                s.update(label=title + "  —  complete", state="complete", expanded=False)
             steps.append((title, log))
             return out
 
@@ -686,7 +703,7 @@ section[data-testid="stSidebar"] .block-container { padding-top: 1.2rem; }
                 vols[m], aff, sp = read_nifti(found[m])
                 if m == "flair":
                     affine, spacing = aff, sp
-                emit(log, "md", f"{MOD_NAMES[m]} - `{found[m].name}` - {' × '.join(map(str, vols[m].shape))}")
+                emit(log, "md", f"{MOD_NAMES[m]} — `{found[m].name}` — {' × '.join(map(str, vols[m].shape))}")
             if len({v.shape for v in vols.values()}) != 1 or vols["flair"].shape[:2] != (240, 240):
                 raise ValueError("This model expects BraTS-format volumes of 240 × 240 × 155 voxels.")
             mid = vols["flair"].shape[2] // 2
@@ -800,7 +817,7 @@ section[data-testid="stSidebar"] .block-container { padding-top: 1.2rem; }
         def s8(log):
             wt = np.isin(pred, REGIONS["WT"][1])
             if not wt.any():
-                emit(log, "md", "No tumor - location not computed.")
+                emit(log, "md", "No tumor — location not computed.")
                 return "Step 8 of 10  ·  Location skipped (no tumor)", ({"hemisphere": "unavailable"}, None)
             if atlas is None or "error" in atlas:
                 emit(log, "md", "Brain atlas unavailable (needs `nilearn`, `SimpleITK` and internet on first run): "
@@ -850,7 +867,7 @@ section[data-testid="stSidebar"] .block-container { padding-top: 1.2rem; }
                     location=location, loc_img=loc_img, cam_slice=cam_slice, cams=cams, reliability=reliability,
                     report=rep, steps=steps, secs=time.time() - T0, name=rep["patient"])
 
-    # page
+    # ---------------- page ----------------
     st.markdown('<p class="app-title">Brain Tumor Segmentation with Clinical Explanation</p>'
                 '<p class="app-sub">2.5D Multi-Slice U-Net  ·  Multimodal MRI (T1, T1ce, T2, FLAIR)  ·  BraTS 2020</p>'
                 '<hr class="app-rule">', unsafe_allow_html=True)
@@ -928,7 +945,7 @@ section[data-testid="stSidebar"] .block-container { padding-top: 1.2rem; }
 """)
         st.stop()
 
-    # results
+    # ---------------- results ----------------
     pred, gt, vols, rep = res["pred"], res["gt"], res["vols"], res["report"]
     area = (pred > 0).sum(axis=(0, 1))
     detected = rep["tumor_detected"]
@@ -937,7 +954,7 @@ section[data-testid="stSidebar"] .block-container { padding-top: 1.2rem; }
     section(f"Processing stages  ·  completed in {res['secs']:.0f} s")
     st.caption("Every stage of the last run is kept here. Open a stage to see its intermediate results.")
     for title, log in res["steps"]:
-        with st.expander(f"{title}  -  complete", expanded=False):
+        with st.expander(f"{title}  —  complete", expanded=False):
             for kind, payload in log:
                 render_entry(kind, payload)
 
@@ -949,7 +966,7 @@ section[data-testid="stSidebar"] .block-container { padding-top: 1.2rem; }
         c[1].markdown(card("Location", f"{loc['hemisphere']} · {loc['primary_lobe']}",
                            "approximate, atlas-based"), unsafe_allow_html=True)
     else:
-        c[1].markdown(card("Location", "-", "not available"), unsafe_allow_html=True)
+        c[1].markdown(card("Location", "—", "not available"), unsafe_allow_html=True)
     c[2].markdown(card("Whole tumor volume", f"{v['whole_tumor']:.1f} cm³",
                        f"max. diameter {rep['max_diameter_mm']['WT']:.0f} mm"), unsafe_allow_html=True)
     ex = rep["explainability"]
@@ -960,7 +977,7 @@ section[data-testid="stSidebar"] .block-container { padding-top: 1.2rem; }
     section("Radiology report")
     findings, impression = report_sections(rep)
     vs = rep["study"]["voxel_size_mm"]
-    html = (f'<div class="summary"><div class="rr-head"><b>MRI BRAIN - TUMOR ANALYSIS REPORT</b>'
+    html = (f'<div class="summary"><div class="rr-head"><b>MRI BRAIN — TUMOR ANALYSIS REPORT</b>'
             f'<span>Patient ID: {rep["patient"]} · {rep["generated"]}</span></div>'
             f'<div class="rr-h">Technique</div><p>Multiparametric MRI of the brain (T1, T1ce, T2, FLAIR), '
             f'voxel size {vs[0]:.1f} × {vs[1]:.1f} × {vs[2]:.1f} mm. Automated 3D segmentation (2.5D Multi-Slice '
