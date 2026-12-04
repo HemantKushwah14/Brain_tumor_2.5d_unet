@@ -24,7 +24,7 @@ The test-time augmentation and post-processing settings were chosen on the 55 va
 |---|---|
 | ![Training curves](results/figures/training_curves.png) | ![Dice per stage](results/figures/dice_per_inference_stage.png) |
 | ![Qualitative results](results/figures/qualitative_results.png) | ![Volume agreement](results/figures/volume_agreement.png) |
-| ![Grad-CAM good cases](results/gradcam/gradcam_good_cases.png) | ![Grad-CAM energy per layer](results/gradcam/gradcam_energy_per_layer.png) |
+| ![Grad-CAM good cases](results/gradcam/gradcam_good_cases.png) | 
 
 ## Method
 
