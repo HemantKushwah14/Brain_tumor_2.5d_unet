@@ -1,0 +1,11 @@
+[client]
+toolbarMode = "minimal"      # removes the Deploy button and developer menu
+showSidebarNavigation = false
+
+[theme]
+base = "light"
+primaryColor = "#1F4E79"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false

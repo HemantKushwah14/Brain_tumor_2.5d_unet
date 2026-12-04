@@ -1,0 +1,10 @@
+streamlit
+torch
+nibabel
+numpy
+scipy
+scikit-image
+matplotlib
+pandas
+SimpleITK
+nilearn
