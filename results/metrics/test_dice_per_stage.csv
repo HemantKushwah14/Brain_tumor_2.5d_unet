@@ -1,0 +1,7 @@
+stage,statistic,WT,TC,ET
+trained model,mean,0.9019,0.7963,0.7479
+trained model,median,0.9243,0.9044,0.8533
++ TTA,mean,0.9047,0.8022,0.7528
++ TTA,median,0.9245,0.9056,0.8565
++ TTA + post-processing,mean,0.9059,0.8024,0.7796
++ TTA + post-processing,median,0.9292,0.9056,0.8585

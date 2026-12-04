@@ -1,0 +1,281 @@
+##### cell 0
+Device: cuda | model epoch: 24 | crop: [40, 200, 24, 216]
+Test patients: 56 | first: ['BraTS20_Training_004', 'BraTS20_Training_013', 'BraTS20_Training_014']
+
+BraTS20_Training_004 | spacing [1. 1. 1.] mm | 5.1s
+{'WT': np.float64(0.9506), 'TC': np.float64(0.9159), 'ET': np.float64(0.8933)}
+
+##### cell 1
+
+Validation (55) before post-processing: {'WT': 0.9095, 'TC': 0.8042, 'ET': 0.7513}
+Test (56) before post-processing:       {'WT': 0.9019, 'TC': 0.7963, 'ET': 0.7479}
+
+##### cell 2
+Saved test predictions: 56 (should be 56)
+Validation — remove small blobs:
+  min_size     WT     TC     ET   mean
+        0 0.9095 0.8042 0.7513 0.8217
+      100 0.9101 0.8043 0.7513 0.8219
+      250 0.9110 0.8047 0.7518 0.8225
+      500 0.9114 0.8047 0.7518 0.8226
+     1000 0.9124 0.8053 0.7526 0.8234
+     2000 0.9130 0.8052 0.7525 0.8236
+     4000 0.9129 0.8052 0.7525 0.8235
+
+Validation — relabel small ET:
+  et_thr    WT     TC     ET
+      0 0.913 0.8052 0.7525
+     50 0.913 0.8052 0.7635
+    100 0.913 0.8052 0.7635
+    200 0.913 0.8052 0.7998
+    300 0.913 0.8052 0.8180
+    500 0.913 0.8052 0.8131
+    750 0.913 0.8052 0.8131
+   1000 0.913 0.8052 0.8101
+   1500 0.913 0.8052 0.8283
+
+Chosen on validation: min_size = 2000 voxels, ET threshold = 1500 voxels
+
+TEST (56 patients) — 3D Dice before vs after post-processing:
+     before mean  after mean  before median  after median
+WT       0.9019      0.9034         0.9243        0.9246
+TC       0.7963      0.7966         0.9044        0.9044
+ET       0.7479      0.7554         0.8533        0.8569
+
+Patients whose score changed: 27
+                      WT before  TC before  ET before  WT after  TC after  ET after
+BraTS20_Training_014      0.900      0.880      0.840     0.902     0.883     0.840
+BraTS20_Training_041      0.943      0.898      0.808     0.944     0.899     0.810
+BraTS20_Training_048      0.602      0.894      0.765     0.598     0.894     0.765
+BraTS20_Training_050      0.939      0.960      0.857     0.941     0.960     0.857
+BraTS20_Training_064      0.838      0.901      0.756     0.858     0.901     0.756
+BraTS20_Training_082      0.836      0.908      0.815     0.802     0.908     0.815
+BraTS20_Training_115      0.963      0.978      0.961     0.966     0.978     0.961
+BraTS20_Training_136      0.856      0.869      0.852     0.866     0.869     0.852
+BraTS20_Training_141      0.886      0.000      0.003     0.886     0.000     0.000
+BraTS20_Training_143      0.940      0.943      0.710     0.941     0.943     0.710
+BraTS20_Training_151      0.943      0.917      0.914     0.946     0.918     0.916
+BraTS20_Training_175      0.948      0.930      0.895     0.949     0.930     0.895
+BraTS20_Training_177      0.771      0.234      0.270     0.783     0.234     0.000
+BraTS20_Training_184      0.941      0.916      0.926     0.942     0.918     0.930
+BraTS20_Training_215      0.913      0.918      0.867     0.914     0.918     0.867
+BraTS20_Training_217      0.818      0.920      0.922     0.834     0.920     0.922
+BraTS20_Training_230      0.966      0.972      0.981     0.968     0.973     0.981
+BraTS20_Training_275      0.616      0.017      0.000     0.629     0.018     1.000
+BraTS20_Training_280      0.898      0.176      0.732     0.910     0.176     0.000
+BraTS20_Training_288      0.912      0.730      0.882     0.913     0.730     0.882
+BraTS20_Training_303      0.805      0.673      0.174     0.805     0.673     0.000
+BraTS20_Training_309      0.897      0.752      0.666     0.897     0.752     0.672
+BraTS20_Training_310      0.914      0.832      0.000     0.919     0.840     1.000
+BraTS20_Training_328      0.920      0.431      0.277     0.920     0.431     0.000
+BraTS20_Training_333      0.961      0.518      0.138     0.961     0.518     0.000
+BraTS20_Training_340      0.957      0.932      0.932     0.960     0.934     0.933
+BraTS20_Training_357      0.917      0.891      0.826     0.918     0.891     0.826
+
+##### cell 3
+ et_thr  ET mean  ET median  val patients relabelled
+   1500   0.8283     0.8817                        8
+   2000   0.8125     0.8817                        9
+   3000   0.8125     0.8817                        9
+   4000   0.7511     0.8690                       13
+   6000   0.7074     0.8606                       16
+
+##### cell 4
+Validation — larger ET thresholds:
+  et_thr  ET mean  ET median  val patients relabelled
+   1500   0.8283     0.8817                        8
+   2000   0.8125     0.8817                        9
+   3000   0.8125     0.8817                        9
+   4000   0.7511     0.8690                       13
+   6000   0.7074     0.8606                       16
+
+Mean 3D Dice without vs with TTA:
+     val before  val TTA  test before  test TTA
+WT      0.9095   0.9132       0.9019    0.9047
+TC      0.8042   0.8104       0.7963    0.8022
+ET      0.7513   0.7537       0.7479    0.7528
+
+TTA improves validation mean: True
+
+##### cell 5
+Top 5 settings on validation (TTA):
+  min_size  et_thr     WT     TC     ET   mean
+     4000     300 0.9162 0.8118 0.8159 0.8479
+     4000     500 0.9162 0.8118 0.8159 0.8479
+     4000    1500 0.9162 0.8118 0.8149 0.8476
+     4000    2000 0.9162 0.8118 0.8149 0.8476
+     2000     300 0.9160 0.8110 0.8149 0.8473
+
+FINAL (chosen on validation): TTA + remove blobs < 4000 voxels + relabel ET < 300 voxels
+
+TEST SET (56 patients) — 3D Dice
+                                        WT      TC      ET
+1. Baseline (Phase 1)      mean    0.9019  0.7963  0.7479
+                           median  0.9243  0.9044  0.8533
+2. + TTA                   mean    0.9047  0.8022  0.7528
+                           median  0.9245  0.9056  0.8565
+3. + TTA + post-processing mean    0.9059  0.8024  0.7796
+                           median  0.9292  0.9056  0.8585
+
+Saved: 56 final test predictions + test_results_final.csv
+
+##### cell 6
+Measured 56 patients x 3 regions x (pred, gt) in 31s
+
+Example — BraTS20_Training_004:
+                volume_cm3  max_diameter_mm  surface_cm2  sphericity  elongation
+region source                                                                  
+WT     pred        104.54            78.27       191.25        0.56        1.20
+TC     pred         23.58            45.19        50.79        0.78        1.10
+ET     pred         16.34            45.19        87.60        0.36        1.16
+WT     gt          103.50            79.42       201.17        0.53        1.23
+TC     gt           26.40            45.98        57.18        0.75        1.06
+ET     gt           15.50            44.81       114.74        0.26        1.16
+
+Predicted vs ground truth (56 test patients):
+ region         measure  pearson_r mean_abs_error  median_rel_error_%  gt_mean
+    WT      volume_cm3      0.983       7.88 cm3                 6.3 99.3 cm3
+    WT max_diameter_mm      0.727        9.53 mm                 4.1  90.9 mm
+    TC      volume_cm3      0.882       8.52 cm3                 9.0 45.8 cm3
+    TC max_diameter_mm      0.749        7.87 mm                 4.7  61.4 mm
+    ET      volume_cm3      0.947       3.17 cm3                10.2 20.2 cm3
+    ET max_diameter_mm      0.793        6.85 mm                 4.3  53.1 mm
+
+##### cell 7
+
+
+MNI template: (197, 233, 189) | cortical labels: 48 | subcortical labels: 21
+Registration: 10.8s | similarity (lower = better): -0.551 | tumor voxels in MNI: 131117
+
+##### cell 8
+
+Same hemisphere (pred vs GT):   100.0% of 56 patients
+Same primary lobe (pred vs GT): 100.0% of 56 patients
+
+Primary lobe distribution (GT): {'Temporal': 21, 'Frontal': 17, 'Parietal': 13, 'Occipital': 4, 'Deep': 1}
+Hemisphere distribution (GT):   {'Right': 26, 'Left': 25, 'Bilateral': 5}
+
+Predicted location, first 10 test patients:
+                      hemisphere  left_pct  right_pct primary_lobe  Frontal_pct  Temporal_pct  Parietal_pct  Occipital_pct  Insula_pct  Deep_pct
+case                                                                                                                                           
+BraTS20_Training_004       Left     100.0        0.0     Parietal          2.0          10.0          58.0           26.0         3.0       0.0
+BraTS20_Training_013       Left      91.0        8.0     Parietal         10.0           2.0          76.0            2.0         4.0       6.0
+BraTS20_Training_014      Right       0.0      100.0     Temporal          0.0          75.0           2.0            4.0        11.0       7.0
+BraTS20_Training_016      Right       0.0      100.0     Parietal         16.0          10.0          56.0           10.0         4.0       1.0
+BraTS20_Training_017       Left     100.0        0.0     Temporal          1.0          40.0          35.0            2.0        13.0       4.0
+BraTS20_Training_023       Left     100.0        0.0     Parietal         26.0           0.0          59.0            2.0         6.0       0.0
+BraTS20_Training_041      Right       0.0      100.0    Occipital          0.0          20.0          21.0           59.0         0.0       0.0
+BraTS20_Training_045      Right       0.0       99.0     Parietal          1.0          15.0          55.0           23.0         3.0       2.0
+BraTS20_Training_048       Left     100.0        0.0     Temporal          0.0         100.0           0.0            0.0         0.0       0.0
+BraTS20_Training_050      Right       0.0      100.0     Temporal          0.0          46.0          26.0           22.0         3.0       2.0
+
+##### cell 10
+Grad-CAM computed for 56 patients in 62s
+
+Grad-CAM localisation (%), 56 test patients:
+                            energy_in_tumor  energy_in_region  pointing_game  empty_maps
+layer              region                                                              
+bottleneck (10x12) ET                 29.6               9.6           33.9           6
+                   TC                 11.7               7.6           14.3          21
+                   WT                 15.3              15.3           21.4           5
+dec2 (80x96)       ET                 20.6               9.7           80.4           5
+                   TC                 28.0              27.0           85.7           2
+                   WT                 20.5              20.5           76.8           0
+dec3 (40x48)       ET                 55.9              26.2           82.1           5
+                   TC                 51.4              49.7           89.3           2
+                   WT                 47.4              47.4           87.5           0
+dec4 (20x24)       ET                 47.9              16.6           83.9           5
+                   TC                 23.6              19.9           71.4           2
+                   WT                 33.5              33.5           85.7           0
+
+Baseline (random heatmap): tumor covers on average 16.1% of the brain slice
+
+Mean energy inside tumor per layer: {'bottleneck (10x12)': 19.6, 'dec2 (80x96)': 23.0, 'dec3 (40x48)': 51.4, 'dec4 (20x24)': 34.7}
+Chosen layer: dec3 (40x48)
+
+##### cell 12
+==================================================================================================== 
+BraTS20_Training_004
+ A tumor is detected in the left hemisphere, involving predominantly the parietal lobe, with extension into the temporal (10%), occipital (26%). The whole tumor measures 104.5 cm³ with a maximum diameter of 78 mm. It consists of an enhancing component of 16.3 cm³ (16% of the tumor), a necrotic/non-enhancing core of 7.2 cm³ and peritumoral edema of 81.0 cm³. The tumor shape is irregular (sphericity 0.56). Model attention (Grad-CAM): 98% inside the predicted tumor — the prediction is based on the tumor region. This is an automated research-prototype analysis and must be confirmed by a radiologist. 
+
+==================================================================================================== 
+BraTS20_Training_275
+ A tumor is detected in the left hemisphere, involving predominantly the temporal lobe, with extension into the parietal (9%), occipital (7%), insula (8%), deep (21%). The whole tumor measures 18.4 cm³ with a maximum diameter of 74 mm. It consists of an enhancing component of 0.0 cm³ (0% of the tumor), a necrotic/non-enhancing core of 0.3 cm³ and peritumoral edema of 18.1 cm³. The tumor shape is irregular (sphericity 0.46). Model attention (Grad-CAM): 0% inside the predicted tumor — low attention on the tumor; review this result manually. This is an automated research-prototype analysis and must be confirmed by a radiologist. 
+
+{
+  "patient": "BraTS20_Training_004",
+  "tumor_detected": true,
+  "volumes_cm3": {
+    "whole_tumor": 104.54,
+    "tumor_core": 23.58,
+    "enhancing_tumor": 16.34,
+    "necrotic_core": 7.24,
+    "edema": 80.96
+  },
+  "max_diameter_mm": {
+    "WT": 78.3,
+    "TC": 45.2,
+    "ET": 45.2
+  },
+  "centroid_mm": [
+    -154.3,
+    81.5,
+    85.9
+  ],
+  "shape_whole_tumor": {
+    "surface_cm2": 191.2,
+    "sphericity": 0.56,
+    "elongation": 1.2
+  },
+  "location": {
+    "hemisphere": "Left",
+    "left_pct": 100.0,
+    "right_pct": 0.0,
+    "primary_lobe": "Parietal",
+    "lobe_involvement_pct": {
+      "Temporal": 9.9,
+      "Parietal": 57.9,
+      "Occipital": 25.6
+    }
+  },
+  "explainability": {
+    "method": "Grad-CAM (dec3 (40x48))",
+    "slice": 83,
+    "attention_inside_tumor_pct": 97.7,
+    "assessment": "consistent"
+  },
+  "model": {
+    "name": "2.5D Multi-Slice U-Net",
+    "tta": "4 flips",
+    "postprocessing": "blobs < 4000 voxels removed, ET < 300 voxels relabelled"
+  },
+  "summary": "A tumor is detected in the left hemisphere, involving predominantly the parietal lobe, with extension into the temporal (10%), occipital (26%). The whole tumor measures 104.5 cm\u00b3 with a maximum diameter of 78 mm. It consists of an enhancing component of 16.3 cm\u00b3 (16% of the tumor), a necrotic/non-enhancing core of 7.2 cm\u00b3 and peritumoral edema of 81.0 cm\u00b3. The tumor shape is irregular (sphericity 0.56). Model attention (Grad-CAM): 98% inside the predicted tumor \u2014 the prediction is based on the tumor region. This is an automated research-prototype analysis and must be confirmed by a radiologist."
+}
+
+Reliability flag ('check manually'): 3 of 56 patients
+Mean Dice of flagged vs not flagged:
+     flagged  not flagged
+WT    0.813        0.911
+TC    0.384        0.826
+ET    0.847        0.776
+
+##### cell 13
+BraTS20_Training_004
+A tumor is detected in the left hemisphere, located predominantly in the parietal lobe, with extension into the occipital (26%) and temporal (10%) lobes. The tumor centre lies at MNI coordinates (-38, -47, 29) mm. The whole tumor measures 104.5 cm³ with a maximum diameter of 78 mm. It consists of an enhancing component of 16.3 cm³ (16% of the tumor), a necrotic/non-enhancing core of 7.2 cm³ and peritumoral edema of 81.0 cm³. The tumor shape is irregular (sphericity 0.56). Model attention (Grad-CAM): 98% inside the predicted tumor — the prediction is based on the tumor region. This is an automated research-prototype analysis and must be confirmed by a radiologist.
+
+BraTS20_Training_275
+A tumor is detected in the left hemisphere, located predominantly in the temporal lobe, with extension into the deep structures (21%), parietal (9%), the insula (8%) and occipital (7%) lobes. The tumor centre lies at MNI coordinates (-30, -20, -14) mm. The whole tumor measures 18.4 cm³ with a maximum diameter of 74 mm. It consists of no enhancing component, a necrotic/non-enhancing core of 0.3 cm³ and peritumoral edema of 18.1 cm³. The tumor shape is irregular (sphericity 0.46). Model attention (Grad-CAM): 0% inside the predicted tumor — low attention on the tumor; this result should be reviewed manually. This is an automated research-prototype analysis and must be confirmed by a radiologist.
+
+BraTS20_Training_014
+A tumor is detected in the right hemisphere, located predominantly in the temporal lobe, with extension into the the insula (12%) and deep structures (7%). The tumor centre lies at MNI coordinates (43, -24, -12) mm. The whole tumor measures 90.6 cm³ with a maximum diameter of 89 mm. It consists of an enhancing component of 22.0 cm³ (24% of the tumor), a necrotic/non-enhancing core of 9.8 cm³ and peritumoral edema of 58.8 cm³. The tumor shape is irregular (sphericity 0.55). Model attention (Grad-CAM): 100% inside the predicted tumor — the prediction is based on the tumor region. This is an automated research-prototype analysis and must be confirmed by a radiologist.
+
+phase2_results.zip ready: 1.97 MB
+
+##### cell 14
+BraTS20_Training_275
+A tumor is detected in the left hemisphere, located predominantly in the temporal lobe, extending into deep structures (21%), the parietal lobe (9%), the insula (8%) and the occipital lobe (7%). The tumor centre lies at MNI coordinates (-30, -20, -14) mm. The whole tumor measures 18.4 cm³ with a maximum diameter of 74 mm. No enhancing component is detected; the necrotic/non-enhancing core measures 0.3 cm³ and the peritumoral edema 18.1 cm³. The tumor shape is irregular (sphericity 0.46). Model attention (Grad-CAM): 0% inside the predicted tumor, which is low; this result should be reviewed manually. This is an automated research-prototype analysis and must be confirmed by a radiologist.
+
+BraTS20_Training_014
+A tumor is detected in the right hemisphere, located predominantly in the temporal lobe, extending into the insula (12%) and deep structures (7%). The tumor centre lies at MNI coordinates (43, -24, -12) mm. The whole tumor measures 90.6 cm³ with a maximum diameter of 89 mm. It consists of an enhancing component of 22.0 cm³ (24% of the tumor), a necrotic/non-enhancing core of 9.8 cm³ and peritumoral edema of 58.8 cm³. The tumor shape is irregular (sphericity 0.55). Model attention (Grad-CAM): 100% inside the predicted tumor, indicating that the prediction is based on the tumor region. This is an automated research-prototype analysis and must be confirmed by a radiologist.
+
+phase2_results.zip ready: 1.97 MB

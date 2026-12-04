@@ -1,0 +1,7 @@
+region,measure,pearson_r,mean_abs_error,median_rel_error_pct,gt_mean
+WT,volume_cm3,0.983,7.88 cm3,6.3,99.3 cm3
+WT,max_diameter_mm,0.727,9.53 mm,4.1,90.9 mm
+TC,volume_cm3,0.882,8.52 cm3,9.0,45.8 cm3
+TC,max_diameter_mm,0.749,7.87 mm,4.7,61.4 mm
+ET,volume_cm3,0.947,3.17 cm3,10.2,20.2 cm3
+ET,max_diameter_mm,0.793,6.85 mm,4.3,53.1 mm

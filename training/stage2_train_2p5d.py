@@ -91,22 +91,25 @@ class DoubleConv(nn.Sequential):
                          nn.Conv2d(o, o, 3, padding=1, bias=False), nn.BatchNorm2d(o), nn.ReLU(inplace=True))
 
 class UNet(nn.Module):
+    """2D U-Net with named layers (same names as app.py and the Stage 3 notebook)."""
     def __init__(self, in_ch=12, n_classes=4, base=32):
         super().__init__()
         c = [base, base * 2, base * 4, base * 8, base * 16]
-        self.enc = nn.ModuleList([DoubleConv(in_ch, c[0])] + [DoubleConv(c[i], c[i + 1]) for i in range(4)])
-        self.up  = nn.ModuleList([nn.ConvTranspose2d(c[i + 1], c[i], 2, stride=2) for i in reversed(range(4))])
-        self.dec = nn.ModuleList([DoubleConv(c[i] * 2, c[i]) for i in reversed(range(4))])
+        self.enc1, self.enc2 = DoubleConv(in_ch, c[0]), DoubleConv(c[0], c[1])
+        self.enc3, self.enc4 = DoubleConv(c[1], c[2]), DoubleConv(c[2], c[3])
+        self.bottleneck = DoubleConv(c[3], c[4])
+        self.up4 = nn.ConvTranspose2d(c[4], c[3], 2, stride=2); self.dec4 = DoubleConv(c[3] * 2, c[3])
+        self.up3 = nn.ConvTranspose2d(c[3], c[2], 2, stride=2); self.dec3 = DoubleConv(c[2] * 2, c[2])
+        self.up2 = nn.ConvTranspose2d(c[2], c[1], 2, stride=2); self.dec2 = DoubleConv(c[1] * 2, c[1])
+        self.up1 = nn.ConvTranspose2d(c[1], c[0], 2, stride=2); self.dec1 = DoubleConv(c[0] * 2, c[0])
         self.head = nn.Conv2d(c[0], n_classes, 1)
     def forward(self, x):
-        skips = []
-        for i, e in enumerate(self.enc):
-            x = e(x if i == 0 else F.max_pool2d(x, 2))
-            skips.append(x)
-        x = skips.pop()
-        for up, dec in zip(self.up, self.dec):
-            x = dec(torch.cat([up(x), skips.pop()], 1))
-        return self.head(x)
+        e1 = self.enc1(x); e2 = self.enc2(F.max_pool2d(e1, 2))
+        e3 = self.enc3(F.max_pool2d(e2, 2)); e4 = self.enc4(F.max_pool2d(e3, 2))
+        b = self.bottleneck(F.max_pool2d(e4, 2))
+        d4 = self.dec4(torch.cat([self.up4(b), e4], 1)); d3 = self.dec3(torch.cat([self.up3(d4), e3], 1))
+        d2 = self.dec2(torch.cat([self.up2(d3), e2], 1)); d1 = self.dec1(torch.cat([self.up1(d2), e1], 1))
+        return self.head(d1)
 
 model = UNet(IN_CH, 4, BASE_CH).to(dev)
 print(f"Params: {sum(p.numel() for p in model.parameters())/1e6:.2f} M   in_channels={IN_CH}")
@@ -176,7 +179,7 @@ for ep in range(1, EPOCHS + 1):
     flag = ""
     if mean_d > best:
         best = mean_d; flag = "  <- saved"
-        torch.save({"model": model.state_dict(), "n_slices": N_SLICES, "base_ch": BASE_CH,
+        torch.save({"model": model.state_dict(), "in_ch": IN_CH, "base": BASE_CH, "n_slices": N_SLICES,
                     "modalities": ["t1", "t1ce", "t2", "flair"], "crop": [40, 200, 24, 216],
                     "epoch": ep, "val_dice": v.to_dict()}, f"{OUT}/best_model.pth")
     print(f"Ep {ep:02d} | loss {tot/n:.4f} | val 3D Dice WT {v.WT:.3f} TC {v.TC:.3f} ET {v.ET:.3f} "
